@@ -556,23 +556,18 @@ function useLocalStorage(key, initial) {
   return [state, setState]
 }
 
-const makeBeep = (volume = 0.06, freq = 600, time = 0.05) => {
+import { createSoundEngine } from './lib/sounds'
+
+const soundEngine = typeof window !== 'undefined' ? createSoundEngine() : null
+
+// Unified play function: prefers programmatic SFX engine, falls back gracefully
+const playSound = (muted, type = 'click') => {
+  if (muted) return
   try {
-    const ctx = new (window.AudioContext || window.webkitAudioContext)()
-    const o = ctx.createOscillator()
-    const g = ctx.createGain()
-    o.type = 'sine'
-    o.frequency.value = freq
-    g.gain.value = volume
-    o.connect(g)
-    g.connect(ctx.destination)
-    o.start()
-    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + time)
-    setTimeout(() => {
-      o.stop();
-      ctx.close()
-    }, time * 1000 + 20)
-  } catch (e) {}
+    if (!soundEngine) return
+    if (type === 'round') soundEngine.playPing()
+    else soundEngine.playClick()
+  } catch {}
 }
 
 export default function App() {
@@ -619,19 +614,23 @@ export default function App() {
 
     setCount((c) => {
       const next = c + 1
-      if (!muted) makeBeep(0.06, 700 + (next % 5) * 20, 0.06)
+      // play click; if completed a round (divisible by MAX_PER_ROUND) play round ping
+      if (!muted) {
+        playSound(muted, 'click')
+        if ((next % MAX_PER_ROUND) === 0) playSound(muted, 'round')
+      }
       return next
     })
   }
 
   function handleSub() {
     setCount((c) => Math.max(0, c - 1))
-    if (!muted) makeBeep(0.02, 200, 0.04)
+    if (!muted) playSound(muted, 'click')
   }
 
   function handleReset() {
     setCount(0)
-    if (!muted) makeBeep(0.08, 1200, 0.08)
+    if (!muted) playSound(muted, 'round')
   }
 
   const inRound = ((count % MAX_PER_ROUND) + MAX_PER_ROUND) % MAX_PER_ROUND
