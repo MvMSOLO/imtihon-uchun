@@ -1,0 +1,39 @@
+/* Cyberpunk theme variables and small helpers */
+:root{
+  --cyber-bg-1: #050014;
+  --cyber-bg-2: #160621;
+  --neon-cyan: #00F5A0;
+  --neon-magenta: #FF3CA6;
+  --neon-purple: #7C4DFF;
+}
+
+.bg-cyber-bg{
+  background: radial-gradient(1200px 400px at 10% 10%, rgba(0,245,160,0.06), transparent 10%),
+              radial-gradient(1000px 300px at 90% 80%, rgba(124,77,255,0.05), transparent 20%),
+              linear-gradient(180deg, var(--cyber-bg-1), var(--cyber-bg-2));
+}
+
+.neon-title{
+  color: var(--neon-cyan);
+  text-shadow: 0 6px 22px rgba(0,245,160,0.08), 0 0 18px rgba(124,77,255,0.04);
+}
+
+.glass-card{
+  background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.02));
+  border: 1px solid rgba(255,255,255,0.06);
+  backdrop-filter: blur(8px);
+  border-radius: 12px;
+}
+
+.neon-toast{
+  background: linear-gradient(90deg, rgba(255,56,153,0.95), rgba(0,245,160,0.95));
+  color: black;
+  padding: 6px 12px;
+  border-radius: 999px;
+  box-shadow: 0 8px 30px rgba(0,0,0,0.6);
+}
+
+/* small responsive tweaks */
+@media (max-width: 640px){
+  .neon-title{ font-size: 1.6rem }
+}
