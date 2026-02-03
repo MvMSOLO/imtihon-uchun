@@ -472,61 +472,236 @@
 // }
 
 // export default App ;
+// meniki>>>>>>>>>>>>>>>>>>>>>
 
-import { useState } from "react"
-const App = () => {
-    const [count, setCount] = useState(0);
-    const [zikr, setZikr] = useState("");
-    const [showAlert, setShowAlert] = useState(false);
+// import { useState } from "react"
+// const App = () => {
+//     const [count, setCount] = useState(0);
+//     const [zikr, setZikr] = useState("");
+//     const [showAlert, setShowAlert] = useState(false);
 
-    const Qoshish = () => {
-        if (!zikr) return setShowAlert(true);
-        setCount(i => i + 1);
+//     const Qoshish = () => {
+//         if (!zikr) return setShowAlert(true);
+//         setCount(i => i + 1);
+//     }
+
+//     const Ayirish = () => {
+//         if (!zikr) return setShowAlert(true);
+//         setCount(i => i - 1);
+//     }
+
+//     const Reset = () => setCount(0);
+
+//     return (
+//         <div className="container mx-auto max-w-2xl py-10 px-5">
+//             <h1 className='text-center text-3xl font-bold mb-5'>Zikr Counter</h1>
+
+//             <div className="flex flex-col items-center gap-5">
+
+//                 <select value={zikr} onChange={e => setZikr(e.target.value)} className="border border-gray-500 rounded-lg p-2 w-full">
+//                     <option value="">Zikrni Tanlang</option>
+//                     <option value="Subhanallah">Subhanallah</option>
+//                     <option value="Alhamdulillah">Alhamdulillah</option>
+//                     <option value="Allahu Akbar">Allahu Akbar</option>
+//                 </select>
+
+//                 <div className="text-4xl font-bold" id="count">{count}</div>
+
+//                 <div className="flex gap-5">
+//                     <button onClick={Ayirish} className="bg-red-500 text-white py-2 px-4 rounded-lg font-medium">-</button>
+//                     <button onClick={Qoshish} className="bg-green-500 text-white py-2 px-4 rounded-lg font-medium">+</button>
+//                     <button onClick={Reset} className="bg-blue-500 text-white py-2 px-4 rounded-lg font-medium">Reset</button>
+//                 </div>
+//             </div>
+
+//             {showAlert && (
+//                 <div id="alertOverlay" className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center">
+//                     <div className="bg-white p-6 rounded-lg shadow-lg max-w-sm w-full text-center">
+//                         <h2 className="text-xl font-bold mb-4">Ogohlantirish</h2>
+//                         <p className="mb-6">Iltimos, avval zikrni tanlang!</p>
+//                         <button onClick={() => setShowAlert(false)} id="alertClose" className="bg-blue-500 text-white py-2 px-4 rounded-lg font-medium">Yopish</button>
+//                     </div>
+//                 </div>
+//             )}
+//         </div>
+//     )
+// }
+
+// export default App;
+
+
+// aida ishlanmagan shunchaki bir ikki copilot yordam berdi css ga , e taget.... ga , showalert yonidagi && ga , tepadagi qiymat 2 dars oldingi kodimizdan , dizayn va id oldin ishlagan js dan nu super ishlavoti
+import { useEffect, useRef, useState } from 'react'
+import TasbihRing from './components/TasbihRing'
+import Controls from './components/Controls'
+import Dashboard from './components/Dashboard'
+import Sidebar from './components/Sidebar'
+import ClickerGame from './components/mini/ClickerGame'
+import Particles from './components/Particles'
+import sound from './lib/sound'
+import '../src/styles/cyber.css'
+
+const MAX_PER_ROUND = 33
+
+function useLocalStorage(key, initial) {
+  const [state, setState] = useState(() => {
+    try {
+      const raw = localStorage.getItem(key)
+      return raw ? JSON.parse(raw) : initial
+    } catch {
+      return initial
     }
-
-    const Ayirish = () => {
-        if (!zikr) return setShowAlert(true);
-        setCount(i => i - 1);
-    }
-
-    const Reset = () => setCount(0);
-
-    return (
-        <div className="container mx-auto max-w-2xl py-10 px-5">
-            <h1 className='text-center text-3xl font-bold mb-5'>Zikr Counter</h1>
-
-            <div className="flex flex-col items-center gap-5">
-
-                <select value={zikr} onChange={e => setZikr(e.target.value)} className="border border-gray-500 rounded-lg p-2 w-full">
-                    <option value="">Zikrni Tanlang</option>
-                    <option value="Subhanallah">Subhanallah</option>
-                    <option value="Alhamdulillah">Alhamdulillah</option>
-                    <option value="Allahu Akbar">Allahu Akbar</option>
-                </select>
-
-                <div className="text-4xl font-bold" id="count">{count}</div>
-
-                <div className="flex gap-5">
-                    <button onClick={Ayirish} className="bg-red-500 text-white py-2 px-4 rounded-lg font-medium">-</button>
-                    <button onClick={Qoshish} className="bg-green-500 text-white py-2 px-4 rounded-lg font-medium">+</button>
-                    <button onClick={Reset} className="bg-blue-500 text-white py-2 px-4 rounded-lg font-medium">Reset</button>
-                </div>
-            </div>
-
-            {showAlert && (
-                <div id="alertOverlay" className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center">
-                    <div className="bg-white p-6 rounded-lg shadow-lg max-w-sm w-full text-center">
-                        <h2 className="text-xl font-bold mb-4">Ogohlantirish</h2>
-                        <p className="mb-6">Iltimos, avval zikrni tanlang!</p>
-                        <button onClick={() => setShowAlert(false)} id="alertClose" className="bg-blue-500 text-white py-2 px-4 rounded-lg font-medium">Yopish</button>
-                    </div>
-                </div>
-            )}
-        </div>
-    )
+  })
+  useEffect(() => {
+    try {
+      localStorage.setItem(key, JSON.stringify(state))
+    } catch {}
+  }, [key, state])
+  return [state, setState]
 }
 
-export default App;
+// Unified play function: prefer WebAudio sound wrapper
+const playSound = async (muted, type = 'click') => {
+  if (muted) return
+  try {
+    if (type === 'round') await sound.playRound()
+    else await sound.playClick()
+  } catch {}
+}
+
+export default function App() {
+  const [count, setCount] = useLocalStorage('tasbih:count', 0)
+  const [zikr, setZikr] = useLocalStorage('tasbih:zikr', '')
+  const [muted, setMuted] = useLocalStorage('tasbih:muted', false)
+  const [autoMode, setAutoMode] = useState(false)
+  const [speed, setSpeed] = useLocalStorage('tasbih:speed', 800)
+
+  const [sidebarOpen, setSidebarOpen] = useState(false)
+  const [activePanel, setActivePanel] = useState('main')
+
+  const autoRef = useRef(null)
+
+  useEffect(() => {
+    // init sound engine silently (will fallback if blocked)
+    sound.init()
+  }, [])
+
+  useEffect(() => {
+    if (autoMode) {
+      autoRef.current = setInterval(() => {
+        handleAdd()
+      }, speed)
+    } else {
+      clearInterval(autoRef.current)
+    }
+    return () => clearInterval(autoRef.current)
+  }, [autoMode, speed])
+
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.code === 'Space') {
+        e.preventDefault();
+        handleAdd()
+      }
+      if (e.key === 'r') handleReset()
+      if (e.key === '-') handleSub()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  })
+
+  function handleAdd() {
+    if (!zikr) {
+      const el = document.getElementById('zikrSelect')
+      if (el) {
+        el.animate([{ boxShadow: '0 0 0 0 rgba(255,0,128,0.0)', offset: 0 }, { boxShadow: '0 0 16px 4px rgba(255,0,128,0.35)', offset: 0.5 }, { boxShadow: '0 0 0 0 rgba(255,0,128,0.0)', offset: 1 }], { duration: 600 })
+      }
+      return
+    }
+
+    setCount((c) => {
+      const next = c + 1
+      // play click; if completed a round (divisible by MAX_PER_ROUND) play round ping
+      if (!muted) {
+        playSound(muted, 'click')
+        if ((next % MAX_PER_ROUND) === 0) playSound(muted, 'round')
+      }
+      return next
 
 
-//aida ishlanmagan shunchaki bir ikki copilot yordam berdi css ga , e taget.... ga , showalert yonidagi && ga , tepadagi qiymat 2 dars oldingi kodimizdan , dizayn va id oldin ishlagan js dan nu super ishlavoti
+    
+    })
+  }
+
+  function handleSub() {
+    setCount((c) => Math.max(0, c - 1))
+    if (!muted) playSound(muted, 'click')
+  }
+
+  function handleReset() {
+    setCount(0)
+    if (!muted) playSound(muted, 'round')
+  }
+
+  const inRound = ((count % MAX_PER_ROUND) + MAX_PER_ROUND) % MAX_PER_ROUND
+  const progress = inRound / MAX_PER_ROUND
+
+  return (
+    <div className="min-h-screen bg-cyber-bg text-slate-100 p-6 relative">
+      <Particles />
+      <div className="max-w-4xl mx-auto relative z-10">
+        <header className="flex items-center justify-between mb-6">
+          <div className="flex items-center gap-3">
+            <button onClick={() => setSidebarOpen(true)} className="p-2 rounded-md bg-white/5 hover:bg-white/10">☰</button>
+            <h1 className="text-4xl font-extrabold tracking-tight neon-title">⚡ Cyber Tasbih</h1>
+          </div>
+          <div className="flex items-center gap-3">
+            <button onClick={() => { setMuted(m => !m) }} className="p-2 rounded-md bg-white/5 hover:bg-white/10">{muted ? '🔇' : '🔊'}</button>
+            <button onClick={() => { handleReset(); setActivePanel('main') }} className="p-2 rounded-md bg-white/5 hover:bg-white/10">Reset</button>
+          </div>
+        </header>
+
+        <Sidebar visible={sidebarOpen} onClose={() => setSidebarOpen(false)} active={activePanel} setActive={setActivePanel} />
+
+        <main className="grid grid-cols-1 md:grid-cols-3 gap-6 items-start">
+          <div className="md:col-span-2 glass-card p-6">
+            <Controls
+              zikr={zikr}
+              setZikr={setZikr}
+              handleAdd={handleAdd}
+              handleSub={handleSub}
+              handleReset={handleReset}
+              autoMode={autoMode}
+              setAutoMode={setAutoMode}
+              speed={speed}
+              setSpeed={setSpeed}
+              muted={muted}
+              setMuted={setMuted}
+            />
+
+            <div className="mt-6 flex items-center gap-4">
+              <div className="flex-1">
+                <div className="text-slate-300 text-sm">Total count</div>
+                <div className="text-3xl font-bold text-cyan-200">{count}</div>
+                <div className="mt-1 text-xs text-slate-400">Round: {inRound}/{MAX_PER_ROUND}</div>
+              </div>
+
+              <TasbihRing progress={progress} inRound={inRound} />
+            </div>
+
+            {activePanel === 'clicker' && <ClickerGame />}
+          </div>
+
+          <div>
+            <Dashboard zikr={zikr} count={count} inRound={inRound} setCount={setCount} setZikr={setZikr} />
+          </div>
+        </main>
+
+        {/* toast */}
+        {!zikr && (
+          <div className="fixed bottom-6 left-1/2 -translate-x-1/2 neon-toast">Select a zikr to start — press <kbd className="px-2 py-0.5 bg-black/40 rounded">Space</kbd></div>
+        )}
+      </div>
+    </div>
+  )
+}
