@@ -535,6 +535,10 @@ import { useEffect, useRef, useState } from 'react'
 import TasbihRing from './components/TasbihRing'
 import Controls from './components/Controls'
 import Dashboard from './components/Dashboard'
+import Sidebar from './components/Sidebar'
+import ClickerGame from './components/mini/ClickerGame'
+import Particles from './components/Particles'
+import sound from './lib/sound'
 import '../src/styles/cyber.css'
 
 const MAX_PER_ROUND = 33
@@ -556,17 +560,12 @@ function useLocalStorage(key, initial) {
   return [state, setState]
 }
 
-import { createSoundEngine } from './lib/sounds'
-
-const soundEngine = typeof window !== 'undefined' ? createSoundEngine() : null
-
-// Unified play function: prefers programmatic SFX engine, falls back gracefully
-const playSound = (muted, type = 'click') => {
+// Unified play function: prefer WebAudio sound wrapper
+const playSound = async (muted, type = 'click') => {
   if (muted) return
   try {
-    if (!soundEngine) return
-    if (type === 'round') soundEngine.playPing()
-    else soundEngine.playClick()
+    if (type === 'round') await sound.playRound()
+    else await sound.playClick()
   } catch {}
 }
 
@@ -577,7 +576,15 @@ export default function App() {
   const [autoMode, setAutoMode] = useState(false)
   const [speed, setSpeed] = useLocalStorage('tasbih:speed', 800)
 
+  const [sidebarOpen, setSidebarOpen] = useState(false)
+  const [activePanel, setActivePanel] = useState('main')
+
   const autoRef = useRef(null)
+
+  useEffect(() => {
+    // init sound engine silently (will fallback if blocked)
+    sound.init()
+  }, [])
 
   useEffect(() => {
     if (autoMode) {
@@ -620,6 +627,9 @@ export default function App() {
         if ((next % MAX_PER_ROUND) === 0) playSound(muted, 'round')
       }
       return next
+
+
+    
     })
   }
 
@@ -637,16 +647,23 @@ export default function App() {
   const progress = inRound / MAX_PER_ROUND
 
   return (
-    <div className="min-h-screen bg-cyber-bg text-slate-100 p-6">
-      <div className="max-w-4xl mx-auto">
+    <div className="min-h-screen bg-cyber-bg text-slate-100 p-6 relative">
+      <Particles />
+      <div className="max-w-4xl mx-auto relative z-10">
         <header className="flex items-center justify-between mb-6">
-          <h1 className="text-4xl font-extrabold tracking-tight neon-title">⚡ Cyber Tasbih</h1>
           <div className="flex items-center gap-3">
-            {/* Mute/Reset handled inside Controls for accessibility */}
+            <button onClick={() => setSidebarOpen(true)} className="p-2 rounded-md bg-white/5 hover:bg-white/10">☰</button>
+            <h1 className="text-4xl font-extrabold tracking-tight neon-title">⚡ Cyber Tasbih</h1>
+          </div>
+          <div className="flex items-center gap-3">
+            <button onClick={() => { setMuted(m => !m) }} className="p-2 rounded-md bg-white/5 hover:bg-white/10">{muted ? '🔇' : '🔊'}</button>
+            <button onClick={() => { handleReset(); setActivePanel('main') }} className="p-2 rounded-md bg-white/5 hover:bg-white/10">Reset</button>
           </div>
         </header>
 
-        <main className="grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
+        <Sidebar visible={sidebarOpen} onClose={() => setSidebarOpen(false)} active={activePanel} setActive={setActivePanel} />
+
+        <main className="grid grid-cols-1 md:grid-cols-3 gap-6 items-start">
           <div className="md:col-span-2 glass-card p-6">
             <Controls
               zikr={zikr}
@@ -671,6 +688,8 @@ export default function App() {
 
               <TasbihRing progress={progress} inRound={inRound} />
             </div>
+
+            {activePanel === 'clicker' && <ClickerGame />}
           </div>
 
           <div>
